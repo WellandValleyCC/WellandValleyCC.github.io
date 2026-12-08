@@ -79,7 +79,7 @@ Back in the web browser, from where you downloaded the workbook, go back to the 
 
 From this page choose the Excel workbook that you've just edited.  And enter a comment in the Commit changes controls.
 
-![Commit the changed workbook](image.png)
+![Commit the changed workbook](..\images\how-to-score-image-12.png)
 
 - Note that the name of the file you're about to upload is now shown above the comments section
 - Enter a suitable comment 
