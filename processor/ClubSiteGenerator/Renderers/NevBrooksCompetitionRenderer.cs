@@ -262,7 +262,22 @@ namespace ClubSiteGenerator.Renderers
             return $"{(int)ts.TotalMinutes}:{ts.Seconds:D2}";
         }
 
-        public string ExportCsv()
+        public IEnumerable<CsvReport> ExportReports()
+        {
+            yield return new CsvReport
+            {
+                Suffix = "rides",
+                Content = ExportRidesCsv()
+            };
+
+            yield return new CsvReport
+            {
+                Suffix = "improvement",
+                Content = ExportImprovementCsv()
+            };
+        }
+
+        private string ExportRidesCsv()
         {
             var sb = new StringBuilder();
 
@@ -335,6 +350,141 @@ namespace ClubSiteGenerator.Renderers
             return sb.ToString();
         }
 
+        private string ExportImprovementCsv()
+        {
+            var sb = new StringBuilder();
+
+            sb.AppendLine(
+                "ClubNumber," +
+                "Name," +
+                "FinalRank," +
+                "RideCount," +
+                "Slope," +
+                "R2," +
+                "Interpretation");
+
+            foreach (var result in resultsSet.ScoredRides)
+            {
+                var rides = result.Rides
+                    .Where(r => r.NevBrooksSecondsGenerated.HasValue)
+                    .OrderBy(r => r.EventNumber)
+                    .ToList();
+
+                var rideCount = rides.Count;
+
+                double? slope = null;
+                double? r2 = null;
+
+                if (rideCount >= 4)
+                {
+                    var x = rides
+                        .Select(r => (double)r.EventNumber)
+                        .ToArray();
+
+                    var y = rides
+                        .Select(r => (double)r.NevBrooksSecondsGenerated!.Value)
+                        .ToArray();
+
+                    var regression = CalculateRegression(x, y);
+
+                    slope = regression.Slope;
+                    r2 = regression.RSquared;
+                }
+
+                sb.AppendLine(
+                    string.Join(",",
+                        result.Competitor.ClubNumber,
+                        Csv(result.Competitor.FullName),
+                        Csv(result.TenMileCompetition.RankDisplay),
+                        rideCount,
+                        slope?.ToString("0.#####") ?? "",
+                        r2?.ToString("0.######") ?? "",
+                        Csv(GetInterpretation(slope))
+                    ));
+            }
+
+            return sb.ToString();
+        }
+
+        private static RegressionResult CalculateRegression(
+            IReadOnlyList<double> x,
+            IReadOnlyList<double> y)
+        {
+            if (x.Count != y.Count)
+            {
+                throw new ArgumentException(
+                    "x and y must have the same number of elements.");
+            }
+
+            if (x.Count < 2)
+            {
+                throw new ArgumentException(
+                    "At least two points are required.");
+            }
+
+            var meanX = x.Average();
+            var meanY = y.Average();
+
+            double sumXY = 0;
+            double sumXX = 0;
+            double sumYY = 0;
+
+            for (var i = 0; i < x.Count; i++)
+            {
+                var dx = x[i] - meanX;
+                var dy = y[i] - meanY;
+
+                sumXY += dx * dy;
+                sumXX += dx * dx;
+                sumYY += dy * dy;
+            }
+
+            var slope = sumXX == 0
+                ? 0
+                : sumXY / sumXX;
+
+            var rSquared =
+                sumXX == 0 || sumYY == 0
+                    ? 0
+                    : Math.Pow(
+                        sumXY / Math.Sqrt(sumXX * sumYY),
+                        2);
+
+            return new RegressionResult(
+                slope,
+                rSquared);
+        }
+
+        private static string GetInterpretation(double? slope)
+        {
+            if (!slope.HasValue)
+            {
+                return "";
+            }
+
+            if (slope < -10)
+            {
+                return "Improving Greatly";
+            }
+
+            if (slope < -2)
+            {
+                return "Improving Slightly";
+            }
+
+            if (slope < 2)
+            {
+                return "Steady";
+            }
+
+            if (slope < 10)
+            {
+                return "Fading Slightly";
+            }
+
+            return "Fading Greatly";
+        }
+
         private static string Csv(string? value)
         {
             if (string.IsNullOrEmpty(value))
@@ -344,5 +494,9 @@ namespace ClubSiteGenerator.Renderers
 
             return "\"" + value.Replace("\"", "\"\"") + "\"";
         }
+
+        private sealed record RegressionResult(
+            double Slope,
+            double RSquared);
     }
 }

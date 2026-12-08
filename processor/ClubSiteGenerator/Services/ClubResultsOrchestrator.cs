@@ -239,9 +239,14 @@ namespace ClubSiteGenerator.Services
 
                 if (renderer is NevBrooksCompetitionRenderer nevBrooksRenderer)
                 {
-                    File.WriteAllText(
-                        Path.Combine(folderPath, $"{resultsSet.FileName}.csv"),
-                        nevBrooksRenderer.ExportCsv());
+                    foreach (var report in nevBrooksRenderer.ExportReports())
+                    {
+                        File.WriteAllText(
+                            Path.Combine(
+                                folderPath,
+                                $"{resultsSet.FileName}.{report.Suffix}.csv"),
+                            report.Content);
+                    }
                 }
             }
         }
