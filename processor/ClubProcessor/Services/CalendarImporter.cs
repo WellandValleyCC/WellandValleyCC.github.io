@@ -233,7 +233,12 @@ namespace ClubProcessor.Services
 
         private static void ValidateNoDuplicateEvents(IEnumerable<CalendarEventCsv> rows)
         {
-            var duplicates = rows.GroupBy(r => r.EventNumber).Where(g => g.Count() > 1).ToList();
+            var duplicates = rows
+                .Where(r => r.EventNumber.HasValue)
+                .GroupBy(r => r.EventNumber!.Value)
+                .Where(g => g.Count() > 1)
+                .ToList();
+
             if (duplicates.Any())
             {
                 var dupList = string.Join(", ", duplicates.Select(d => d.Key));
@@ -243,6 +248,12 @@ namespace ClubProcessor.Services
 
         private CalendarEvent? MapRowToCalendarEvent(CalendarEventCsv row)
         {
+            if (!row.EventNumber.HasValue)
+            {
+                Console.WriteLine("[WARN] Skipping calendar row with missing Event Number");
+                return null;
+            }
+
             if (!DateTime.TryParse(row.DateRaw, out var eventDate))
             {
                 Console.WriteLine($"[WARN] Skipping Event {row.EventNumber}: invalid date '{row.DateRaw}'");
@@ -360,7 +371,7 @@ namespace ClubProcessor.Services
             }
 
             var rrClub = row.RoundRobinClub?.Trim() ?? string.Empty;
-            ValidateRoundRobinClub(rrClub, row.EventNumber);
+            ValidateRoundRobinClub(rrClub, row.EventNumber.Value);
 
             // Console.WriteLine($"[DEBUG] Event {row.EventNumber}: ClubChamp='{row.ClubChampRaw}', NonStd10='{row.NonStd10Raw}', Evening10='{row.Evening10Raw}', HardRide='{row.HardRideRaw}', Cancelled='{row.CancelledRaw}'");
 
@@ -380,7 +391,7 @@ namespace ClubProcessor.Services
 
             return new CalendarEvent
             {
-                EventNumber = row.EventNumber,
+                EventNumber = row.EventNumber.Value,
                 EventDate = DateTime.SpecifyKind(eventDate, DateTimeKind.Utc),
                 StartTime = startTime,
                 EventName = row.EventName,
