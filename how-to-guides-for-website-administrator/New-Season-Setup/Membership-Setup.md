@@ -1,5 +1,15 @@
 # Membership Setup
 
+## Scope
+
+This guide describes the first membership import for a new season.
+
+Once the season is underway, subsequent membership updates should be performed using:
+
+- [Membership Update Guide](../Membership-Update-README.md)
+
+The first membership import differs from a routine update because competitor data may not yet have been published for the season and the events workbook may still contain placeholder competitor information.
+
 ## Purpose
 
 This guide describes how to publish membership data for a new season and update the events workbook so that club members are correctly recognised.
@@ -71,7 +81,7 @@ git checkout main
 git pull
 ```
 
-## Add the New Membership Workbook
+## Add the Initial Membership Workbook
 
 Copy the membership workbook supplied by the Membership Secretary into the repository's data directory.
 
