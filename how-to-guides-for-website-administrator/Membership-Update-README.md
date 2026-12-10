@@ -1,6 +1,10 @@
 # How to incorporate a new membership list
 This guide explains the steps required to bring a newly received membership list into the system and ensure it flows correctly through the automated pipelines.
 
+For the first membership import of a new season, use:
+
+- [Membership Setup](New-Season-Setup/Membership-Setup.md)
+
 ## Prerequisites
 - Access to the private membership repository  
   Clone location (example):  

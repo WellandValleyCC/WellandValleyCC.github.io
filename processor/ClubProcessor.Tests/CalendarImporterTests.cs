@@ -113,6 +113,29 @@ namespace ClubProcessor.Tests
         }
 
         [Fact]
+        public void ImportFromCsv_BlankEventNumber_ShouldSkipRow()
+        {
+            var options = new DbContextOptionsBuilder<EventDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            using var context = new EventDbContext(options);
+            var importer = new CalendarImporter(context);
+            var testCsvPath = "test-data/calendar_blank_event_number.csv";
+
+            Directory.CreateDirectory("test-data");
+            File.WriteAllText(
+                testCsvPath,
+                "Event Number,Date,Start time,Event Name,Round Robin Club,Miles,Location / Course,NevBrooksBenchmarkSeconds,Hill Climb,Club Championship,Shortened Ten,Non-Standard 10,Evening 10,Hard Ride Series,Round Robin Event,Two Leg Event,Leg 1 Name,Leg 1 Miles,Leg 2 Name,Leg 2 Miles,isCancelled,isPostponed,Sheet Name\n" +
+                ",TBC,TBC,Interclub KCC 25mile TT,,,TBC,,,Y,,,,25.0,,,,,,,,,\n");
+
+            var result = importer.ImportFromCsv(testCsvPath);
+
+            context.CalendarEvents.Should().BeEmpty();
+            result.addedCount.Should().Be(0);
+        }
+
+        [Fact]
         public void ImportFromCsv_InvalidRoundRobinClub_ShouldThrowValidationException()
         {
             // Arrange

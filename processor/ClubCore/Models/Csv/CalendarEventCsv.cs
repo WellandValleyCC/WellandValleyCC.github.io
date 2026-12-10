@@ -5,7 +5,7 @@ namespace ClubCore.Models.Csv
     public class CalendarEventCsv
     {
         [Name("Event Number")]
-        public int EventNumber { get; set; }
+        public int? EventNumber { get; set; }
 
         [Name("Date")]
         public string DateRaw { get; set; } = string.Empty;
