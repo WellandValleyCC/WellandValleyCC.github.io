@@ -239,22 +239,6 @@ If an event sheet already exists it is skipped.
 
 At the end of the run the macro displays a summary of created and skipped sheets.
 
-## Clear Existing Event Data
-
-The generated sheets contain sample rider data copied from the templates.
-
-Clear:
-
-- Column A rider entries.
-- All yellow input cells.
-- Any remaining event-specific data.
-
-Select all event sheets simultaneously before clearing data to ensure a consistent starting point across the workbook.
-
-Example:
-
-![Clearing old data](../../images/clearing-out-old-event-data.png)
-
 ## Validate the New Season
 
 At this stage membership data for the new season may not yet be available.
@@ -318,6 +302,29 @@ Verify:
 - The sample rides entered into Event_01 are displayed correctly.
 - Competition pages are generated.
 - No obvious formatting or navigation problems are present.
+
+## Prepare the Workbook for the New Season
+
+At this point the calendar and generated website pages have been validated successfully.
+
+The generated event sheets still contain sample rider data copied from the template sheets. Before the season begins this data must be removed.
+
+Clear the sample data from each event sheet as appropriate for that sheet type.
+
+This will typically include:
+
+- Rider entries.
+- Event results.
+- Yellow input cells.
+- Any other event-specific data copied from the template.
+
+Take particular care with two-leg events and other specialised event types, as these sheets contain additional data rows and columns that are not present in a standard event sheet.
+
+Example:
+
+![Clearing old data](../../images/clearing-out-old-event-data.png)
+
+Save the workbook.
 
 ## Expected Outcome
 
