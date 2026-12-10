@@ -13,7 +13,7 @@ The objective is to:
 - Verify that event data can be processed successfully.
 - Verify that the website can be generated successfully for the new season.
 
-This process can be completed **before any membership data is available**.
+This process does not depend on membership data and can be completed before the first membership workbook becomes available.
 
 During validation it is expected that all riders may appear as guests because the membership data for the new season has not yet been published.
 
@@ -46,8 +46,6 @@ Suggested local clone locations:
 master   -> C:\repos\wvcc\WellandValleyCC.github.io
 gh-pages -> C:\repos\wvcc\pages
 ```
-
-## Files Required
 
 ### Previous Season Events Workbook
 
@@ -103,16 +101,20 @@ Example:
 
 ![Example calendar](../../images/NewSeasonSetUp-ExampleCalendar-2027.png)
 
-Take particular care when updating:
+Enter or update:
 
 - Event dates.
+- Event start times.
+- Event names.
 - Course names.
-- Event types.
-- Hill climb indicators.
-- Two-leg event indicators.
-- Event sheet names.
+- Event distances.
+- Any other event details supplied by the Time Trial Committee.
 
-The Calendar sheet is the authoritative source used to generate event sheets.
+Many of the columns on this sheet are calculated automatically using workbook formulae.
+
+Formula-driven cells are shown with a pale grey background. These values should not normally require manual editing.
+
+Once the Calendar sheet has been updated and reviewed, event sheets can be generated automatically using the VBA macro described below.
 
 ## Generate Event Sheets
 
@@ -253,7 +255,7 @@ Example:
 
 ![Clearing old data](../../images/clearing-out-old-event-data.png)
 
-## Validate Event Processing
+## Validate the New Season
 
 At this stage membership data for the new season may not yet be available.
 
@@ -279,6 +281,8 @@ Example:
 Save the workbook.
 
 ### Run Event Processing
+
+The following commands extract data from the workbook, process the event data and generate the website pages for the new season.
 
 Open PowerShell.
 
@@ -307,12 +311,27 @@ dotnet serve -d C:\repos\wvcc\pages\docs -o
 
 Verify:
 
-- Events page loads correctly.
-- All events appear in the correct order.
-- Event dates are correct.
-- Test rides appear in Event 01.
-- Competition pages generate successfully.
-- No obvious formatting issues are present.
+- The Events page loads successfully.
+- All events are present.
+- Events appear in the correct order.
+- Event dates and titles are correct.
+- The sample rides entered into Event_01 are displayed correctly.
+- Competition pages are generated.
+- No obvious formatting or navigation problems are present.
+
+## Expected Outcome
+
+By this stage:
+
+- A new ClubEvents_YYYY.xlsx workbook exists for the upcoming season.
+- The Calendar sheet reflects the latest draft calendar.
+- Event sheets have been generated.
+- Previous season event data has been removed.
+- The workbook can be processed successfully.
+- Website pages have been generated successfully.
+- The generated site has been reviewed locally.
+
+The season calendar is now ready.
 
 ## Next Step
 
