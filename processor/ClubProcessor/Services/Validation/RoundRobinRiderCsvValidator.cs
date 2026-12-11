@@ -27,14 +27,20 @@ namespace ClubProcessor.Services.Validation
             if (string.IsNullOrWhiteSpace(row.Name))
                 yield return Issue(line, "Name is missing.");
 
-            // Club is not mandatory - this helps when new riders sign up and we don't yet know their club affiliation.
-            //if (string.IsNullOrWhiteSpace(row.Club))
-            //    yield return Issue(line, "Club is missing.");
-
             if (string.IsNullOrWhiteSpace(row.DecoratedName))
+            {
                 yield return Issue(line, "DecoratedName is missing.");
-            else if (row.DecoratedName != $"{row.Name} ({row.Club})")
-                yield return Issue(line, "DecoratedName should be \"Name (Club)\".");
+            }
+            else
+            {
+                var expectedDecoratedName =
+                    string.IsNullOrWhiteSpace(row.FirstClaimClub)
+                        ? $"{row.Name} ({row.Club})"
+                        : $"{row.Name} ({row.FirstClaimClub}) ({row.Club})";
+
+                if (row.DecoratedName != expectedDecoratedName)
+                    yield return Issue(line, $"DecoratedName should be \"{expectedDecoratedName}\".");
+            }
 
             if (!IsValidIsFemale(row.IsFemale))
                 yield return Issue(line, "IsFemale should be blank or \"Y\".");
