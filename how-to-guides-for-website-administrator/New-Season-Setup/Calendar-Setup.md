@@ -7,11 +7,11 @@ This guide describes how to create and validate the event calendar for a new sea
 The objective is to:
 
 - Create the new season's event workbook.
-- Populate the Calendar sheet from the draft calendar supplied by the Time Trial Committee.
+- Populate the Calendar sheet from the draft calendar.
 - Generate the required event sheets.
-- Remove event data from the previous season.
-- Verify that event data can be processed successfully.
-- Verify that the website can be generated successfully for the new season.
+- Verify that event processing completes successfully.
+- Validate the generated website pages.
+- Prepare the workbook for use in the new season.
 
 This process does not depend on membership data and can be completed before the first membership workbook becomes available.
 
@@ -114,13 +114,13 @@ Many of the columns on this sheet are calculated automatically using workbook fo
 
 Formula-driven cells are shown with a pale grey background. These values should not normally require manual editing.
 
-Once the Calendar sheet has been updated and reviewed, event sheets can be generated automatically using the VBA macro described below.
+Once the Calendar sheet has been updated and reviewed, the event sheets can be created from the template sheets.
 
 ## Generate Event Sheets
 
 ### Remove Existing Event Sheets
 
-Delete the season-specific event sheets copied from the previous season.
+Before creating the new season's event sheets, remove the event sheets copied from the previous season.
 
 For example:
 
@@ -141,93 +141,38 @@ Ev_example_two_leg
 
 as these are the template sheets used to generate new event sheets.
 
-### Run the Sheet Generation Macro
+### Event Sheet Creation
 
-Use the VBA macro below to generate event sheets from the Calendar sheet.
+Event sheets can be created manually by copying the appropriate template sheet and renaming it to match the sheet name shown in the Calendar sheet.
 
-```vb
-Option Explicit
+The workbook includes the following template sheets:
 
-Public Sub CreateEventSheetsFromCalendar()
-
-    Const CAL_SHEET As String = "Calendar"
-    Const COL_HILLCLIMB As Long = 10 ' J
-    Const COL_TWOLEG As Long = 13 ' M
-    Const COL_SHEETNAME As Long = 24 ' X
-
-    Const TPL_NORMAL As String = "Ev_example_normal"
-    Const TPL_HILLCLIMB As String = "Ev_example_hillclimb"
-    Const TPL_TWOLEG As String = "Ev_example_two_leg"
-
-    Dim wsCal As Worksheet, wsNew As Worksheet
-    Dim lastRow As Long, r As Long
-    Dim shName As String, tplName As String
-    Dim created As String, skipped As String
-    Dim nCreated As Long, nSkipped As Long
-
-    Set wsCal = ThisWorkbook.Worksheets(CAL_SHEET)
-    lastRow = wsCal.Cells(wsCal.Rows.Count, COL_SHEETNAME).End(xlUp).Row
-
-    Application.ScreenUpdating = False
-    Application.DisplayAlerts = False
-
-    For r = 2 To lastRow
-        shName = Trim$(CStr(wsCal.Cells(r, COL_SHEETNAME).Value))
-
-        If Len(shName) > 0 Then
-            If SheetExists(shName) Then
-                nSkipped = nSkipped + 1
-                skipped = skipped & vbLf & shName
-            Else
-                ' Two-leg takes priority, so a two-leg hill climb uses the two-leg template
-                If UCase$(Trim$(CStr(wsCal.Cells(r, COL_TWOLEG).Value))) = "Y" Then
-                    tplName = TPL_TWOLEG
-                ElseIf UCase$(Trim$(CStr(wsCal.Cells(r, COL_HILLCLIMB).Value))) = "Y" Then
-                    tplName = TPL_HILLCLIMB
-                Else
-                    tplName = TPL_NORMAL
-                End If
-
-                If Not SheetExists(tplName) Then
-                    MsgBox "Template sheet '" & tplName & "' not found.", vbCritical
-                    GoTo CleanUp
-                End If
-
-                ThisWorkbook.Worksheets(tplName).Copy _
-                    After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count)
-                Set wsNew = ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count)
-                wsNew.Name = shName
-
-                nCreated = nCreated + 1
-                created = created & vbLf & shName & " (from " & tplName & ")"
-            End If
-        End If
-    Next r
-
-CleanUp:
-    Application.DisplayAlerts = True
-    Application.ScreenUpdating = True
-    wsCal.Activate
-
-    MsgBox "Created " & nCreated & " sheet(s):" & created & vbLf & vbLf & _
-           "Skipped " & nSkipped & " that already exist.", vbInformation
-
-End Sub
-
-Private Function SheetExists(ByVal sName As String) As Boolean
-    Dim ws As Worksheet
-    On Error Resume Next
-    Set ws = ThisWorkbook.Worksheets(sName)
-    On Error GoTo 0
-    SheetExists = Not ws Is Nothing
-End Function
+```text
+Ev_example_normal
+Ev_example_hillclimb
+Ev_example_two_leg
 ```
+
+For convenience, a VBA module is provided:
+
+EventSheetCreationModule.bas
+
+The module simply automates the creation of event sheets from the template sheets and is not required for normal workbook operation.
+
+To use it:
+
+Import EventSheetCreationModule.bas into the workbook's VBA project.
+Run CreateEventSheetsFromCalendar.
+Confirm that the required event sheets have been created.
+Remove the imported module before saving the workbook.
+
+The workbook should ultimately be saved as a standard .xlsx workbook without any VBA modules.
 
 ### Expected Behaviour
 
-The macro creates one event sheet for each entry in the Calendar sheet.
+The workbook should contain one event sheet for each event listed in the Calendar sheet.
 
-Template selection is automatic:
+Template selection should be as follows:
 
 | Condition | Template |
 |------------|------------|
@@ -235,9 +180,10 @@ Template selection is automatic:
 | Hill climb | Ev_example_hillclimb |
 | All other events | Ev_example_normal |
 
-If an event sheet already exists it is skipped.
+When using the VBA helper module:
 
-At the end of the run the macro displays a summary of created and skipped sheets.
+- Existing event sheets are skipped and are not overwritten.
+- A summary of created and skipped sheets is displayed when processing completes.
 
 ## Validate the New Season
 
@@ -245,24 +191,14 @@ At this stage membership data for the new season may not yet be available.
 
 This is not a problem.
 
+The generated event sheets contain sample rider data copied from the template sheets. This data is useful during validation because it allows generated event and competition pages to be reviewed before the workbook is prepared for use.
+
 The purpose of validation is to confirm that:
 
 - The calendar is valid.
 - Event sheets generate correctly.
 - Processing completes successfully.
 - Website pages are produced as expected.
-
-Any riders shown in event sheets will typically be treated as guests.
-
-### Add Sample Event Data
-
-Enter a few test rides into the first event sheet.
-
-Example:
-
-![Sample event data](../../images/Add-sample-riders-to-event-01.png)
-
-Save the workbook.
 
 ### Run Event Processing
 
@@ -299,12 +235,11 @@ Verify:
 - All events are present.
 - Events appear in the correct order.
 - Event dates and titles are correct.
-- The sample rides entered into Event_01 are displayed correctly.
+- Sample rider data is displayed correctly.
 - Competition pages are generated.
 - No obvious formatting or navigation problems are present.
 
-## Prepare the Workbook for the New Season
-
+## Prepare the Workbook for Use
 At this point the calendar and generated website pages have been validated successfully.
 
 The generated event sheets still contain sample rider data copied from the template sheets. Before the season begins this data must be removed.
