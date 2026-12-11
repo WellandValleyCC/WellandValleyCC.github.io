@@ -52,18 +52,19 @@ namespace ClubProcessor.Tests
         {
             var rows = new[]
             {
-            new RoundRobinRiderCsvRow
-            {
-                Name = "Alice",
-                Club = "Velo",
-                DecoratedName = "Alice-Velo",
-                IsFemale = ""
-            }
-        };
+                new RoundRobinRiderCsvRow
+                {
+                    Name = "Alice",
+                    Club = "Velo",
+                    DecoratedName = "Alice-Velo",
+                    IsFemale = ""
+                }
+            };
 
             var issues = RoundRobinRiderCsvValidator.Validate(rows);
 
-            issues.Should().Contain("Line 2: DecoratedName should be \"Name (Club)\".");
+            issues.Should().Contain(
+                "Line 2: DecoratedName should be \"Alice (Velo)\".");
         }
 
         [Theory]

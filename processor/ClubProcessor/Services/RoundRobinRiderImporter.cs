@@ -62,9 +62,11 @@ namespace ClubProcessor.Services
 
                 riders.Add(new RoundRobinRider
                 {
-                    Name = row.Name,
+                    Name = string.IsNullOrWhiteSpace(row.FirstClaimClub)
+                        ? row.Name
+                        : $"{row.Name} ({row.FirstClaimClub})",
+
                     RoundRobinClub = row.Club,
-                    // Readonly field DecoratedName = row.DecoratedName,
                     IsFemale = IsYes(row.IsFemale),
                 });
             }
