@@ -33,10 +33,13 @@ namespace ClubProcessor.Services.Validation
             }
             else
             {
-                var expectedDecoratedName =
-                    string.IsNullOrWhiteSpace(row.FirstClaimClub)
-                        ? $"{row.Name} ({row.Club})"
-                        : $"{row.Name} ({row.FirstClaimClub}) ({row.Club})";
+                var expectedDecoratedName = row.Name;
+
+                if (!string.IsNullOrWhiteSpace(row.FirstClaimClub))
+                    expectedDecoratedName += $" ({row.FirstClaimClub})";
+
+                if (!string.IsNullOrWhiteSpace(row.Club))
+                    expectedDecoratedName += $" ({row.Club})";
 
                 if (row.DecoratedName != expectedDecoratedName)
                     yield return Issue(line, $"DecoratedName should be \"{expectedDecoratedName}\".");
