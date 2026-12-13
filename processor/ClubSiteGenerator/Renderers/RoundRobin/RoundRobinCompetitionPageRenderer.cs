@@ -6,13 +6,16 @@ namespace ClubSiteGenerator.Renderers.RoundRobin
         : RoundRobinPageRenderer
     {
         protected new RoundRobinCompetitionResultsSet<T> ResultsSet { get; }
+        protected Dictionary<int, string> EventUrls { get; }
 
         protected RoundRobinCompetitionPageRenderer(
             string indexFileName,
-            RoundRobinCompetitionResultsSet<T> resultsSet)
+            RoundRobinCompetitionResultsSet<T> resultsSet,
+            Dictionary<int, string> eventUrls)
             : base(indexFileName, resultsSet)
         {
             ResultsSet = resultsSet;
+            EventUrls = eventUrls;
         }
     }
 }

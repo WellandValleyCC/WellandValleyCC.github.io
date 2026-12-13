@@ -40,7 +40,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();
@@ -77,7 +78,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();
@@ -125,7 +127,8 @@ namespace ClubSiteGenerator.Tests
 
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();
@@ -214,7 +217,8 @@ namespace ClubSiteGenerator.Tests
 
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules, 
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();
@@ -280,7 +284,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();
@@ -337,7 +342,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             // Act
             var html = renderer.Render();

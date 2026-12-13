@@ -187,6 +187,13 @@ namespace ClubSiteGenerator.Services
 
         private void GeneratePages(string indexFileName)
         {
+            var eventUrls = resultsSets
+                .OfType<RoundRobinEventResultsSet>()
+                .ToDictionary(
+                    rs => rs.EventNumber,
+                    rs => $"../{rs.SubFolderName}/{rs.FileName}.html"
+                );
+
             foreach (var resultsSet in resultsSets)
             {
                 resultsSet.CssFile = cssFile;
@@ -200,13 +207,13 @@ namespace ClubSiteGenerator.Services
                         new RoundRobinEventRenderer(indexFileName, ev),
 
                     RoundRobinOpenCompetitionResultsSet open =>
-                        new RoundRobinIndividualCompetitionRenderer(indexFileName, open),
+                        new RoundRobinIndividualCompetitionRenderer(indexFileName, open, eventUrls),
 
                     RoundRobinWomenCompetitionResultsSet women =>
-                        new RoundRobinIndividualCompetitionRenderer(indexFileName, women),
+                        new RoundRobinIndividualCompetitionRenderer(indexFileName, women, eventUrls),
 
                     RoundRobinClubCompetitionResultsSet team =>
-                        new RoundRobinTeamCompetitionRenderer(indexFileName, team),
+                        new RoundRobinTeamCompetitionRenderer(indexFileName, team, eventUrls),
 
                     _ => throw new InvalidOperationException(
                             $"Unknown RR results set type: {resultsSet.GetType().Name}")
