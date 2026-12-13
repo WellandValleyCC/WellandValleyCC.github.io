@@ -19,8 +19,11 @@ namespace ClubSiteGenerator.Renderers
         protected override string PageTypeClass => "competition-page";
 
         public NevBrooksCompetitionRenderer(
-            string indexFileName, CompetitionResultsSet resultsSet, ICompetitionRules rules)
-            : base(indexFileName, resultsSet, rules)
+            string indexFileName, 
+            CompetitionResultsSet resultsSet, 
+            ICompetitionRules rules, 
+            IDictionary<int, string> eventUrls)
+            : base(indexFileName, resultsSet, rules, eventUrls)
         {
             this.resultsSet = resultsSet;
             this.calendar = resultsSet.ClubChampionshipCalendar.OrderBy(ev => ev.EventNumber).ToList();

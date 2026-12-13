@@ -12,13 +12,14 @@ namespace ClubSiteGenerator.Services
             string indexFileName,
             CompetitionResultsSet resultsSet,
             IEnumerable<CalendarEvent> calendar,
-            ICompetitionRules rules)
+            ICompetitionRules rules,
+            IDictionary<int, string> eventUrls)
         {
             return resultsSet.CompetitionType switch
             {
-                CompetitionType.Seniors => new SeniorsCompetitionRenderer(indexFileName, resultsSet, rules),
-                CompetitionType.NevBrooks => new NevBrooksCompetitionRenderer(indexFileName, resultsSet, rules),
-                _ => new CompetitionRenderer(indexFileName, resultsSet, rules)
+                CompetitionType.Seniors => new SeniorsCompetitionRenderer(indexFileName, resultsSet, rules, eventUrls),
+                CompetitionType.NevBrooks => new NevBrooksCompetitionRenderer(indexFileName, resultsSet, rules, eventUrls),
+                _ => new CompetitionRenderer(indexFileName, resultsSet, rules, eventUrls)
             };
         }
     }

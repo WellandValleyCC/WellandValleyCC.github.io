@@ -115,7 +115,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
 
             var competitor = resultsSet.ScoredRides
                 .FirstOrDefault(r => r.TenMileCompetition.Rank == expectedRank)?.Competitor
@@ -195,7 +196,8 @@ namespace ClubSiteGenerator.Tests
             // RideHydrator.AttachRoundRobinRiders(rides, riders);
 
             var resultsSet = JuvenilesCompetitionResultsSet.CreateFrom(rides, calendar, rules);
-            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules);
+            var renderer = new CompetitionRenderer("index2025.html", resultsSet, rules,
+                new Dictionary<int, string>());
             
             var competitor = resultsSet.ScoredRides
                 .FirstOrDefault(r => r.TenMileCompetition.Rank == expectedRank)?.Competitor
