@@ -14,6 +14,7 @@ namespace ClubSiteGenerator.Renderers
     {
         private readonly CompetitionResultsSet resultsSet;
         private readonly ICompetitionRules rules;
+        private readonly IDictionary<int, string> eventUrls;
         private readonly IReadOnlyList<CalendarEvent> calendar;
         private readonly string competitionTitle;
 
@@ -21,11 +22,16 @@ namespace ClubSiteGenerator.Renderers
 
         protected override string PageTypeClass => "competition-page";
 
-        public CompetitionRenderer(string indexFileName, CompetitionResultsSet resultsSet, ICompetitionRules rules)
+        public CompetitionRenderer(
+            string indexFileName, 
+            CompetitionResultsSet resultsSet, 
+            ICompetitionRules rules, 
+            IDictionary<int, string> eventUrls)
             : base(indexFileName)
         {
             this.resultsSet = resultsSet;
             this.rules = rules;
+            this.eventUrls = eventUrls;
             this.calendar = resultsSet.ClubChampionshipCalendar.OrderBy(ev => ev.EventNumber).ToList();
             this.competitionTitle = resultsSet.DisplayName;
 
@@ -205,14 +211,28 @@ namespace ClubSiteGenerator.Renderers
                     ? $"{ev.EventName} ({ev.Miles:0.##}mi)"
                     : ev.EventName;
 
+                var eventUrl = GetEventResultsUrl(ev);
+
+                var encodedTitle = WebUtility.HtmlEncode(title);
+
+                var titleHtml = string.IsNullOrEmpty(eventUrl)
+                    ? encodedTitle
+                    : $"<a href=\"{WebUtility.HtmlEncode(eventUrl)}\">{encodedTitle}</a>";
+
                 sb.AppendLine(
-                    $"<th class=\"event-title {cssClass}\" data-col-index=\"{colIndex}\">{WebUtility.HtmlEncode(title)}</th>"
+                    $"<th class=\"event-title {cssClass}\" data-col-index=\"{colIndex}\">{titleHtml}</th>"
                 );
+
                 colIndex++;
             }
 
             sb.AppendLine("</tr>");
             return sb.ToString();
+        }
+
+        private string? GetEventResultsUrl(CalendarEvent ev)
+        {
+            return eventUrls.TryGetValue(ev.EventNumber, out var url) ? url : null;
         }
 
         protected virtual string RenderEventDateRow()

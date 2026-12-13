@@ -11,8 +11,9 @@ namespace ClubSiteGenerator.Renderers.RoundRobin
     {
         public RoundRobinTeamCompetitionRenderer(
             string indexFileName,
-            RoundRobinCompetitionResultsSet<RoundRobinClubResult> resultsSet)
-            : base(indexFileName, resultsSet)
+            RoundRobinCompetitionResultsSet<RoundRobinClubResult> resultsSet,
+            Dictionary<int, string> eventUrls)
+            : base(indexFileName, resultsSet, eventUrls)
         {
         }
 
@@ -111,15 +112,22 @@ namespace ClubSiteGenerator.Renderers.RoundRobin
             foreach (var ev in ResultsSet.Calendar)
             {
                 var cssClass = "event-title";
+
                 if (ev.IsCancelled)
                     cssClass += " cancelled-event";
 
                 if (ev.IsPostponed)
                     cssClass += " postponed-event";
 
+                var title = $"{VeryCleanTitle(ev.EventName)} ({ev.RoundRobinClub})";
+                var encodedTitle = WebUtility.HtmlEncode(title);
+
+                var titleHtml = EventUrls.TryGetValue(ev.RoundRobinEventNumber, out var url)
+                    ? $"<a href=\"{WebUtility.HtmlEncode(url)}\">{encodedTitle}</a>"
+                    : encodedTitle;
+
                 sb.AppendLine(
-                    $"<th class=\"{cssClass}\" data-col-index=\"{ev.RoundRobinEventNumber}\">" +
-                    $"{WebUtility.HtmlEncode($"{VeryCleanTitle(ev.EventName)} ({ev.RoundRobinClub})")}</th>");
+                    $"<th class=\"{cssClass}\" data-col-index=\"{ev.RoundRobinEventNumber}\">{titleHtml}</th>");
             }
 
             sb.AppendLine("</tr>");

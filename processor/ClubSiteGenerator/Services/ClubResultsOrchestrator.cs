@@ -223,11 +223,19 @@ namespace ClubSiteGenerator.Services
                 File.WriteAllText(Path.Combine(folderPath, $"{resultsSet.FileName}.html"), html);
             }
 
+            var eventUrls = resultsSets
+                .OfType<EventResultsSet>()
+                .ToDictionary(
+                    rs => rs.EventNumber,
+                    rs => $"../{rs.SubFolderName}/{rs.FileName}.html"
+                );
+
             foreach (var resultsSet in resultsSets.OfType<CompetitionResultsSet>())
             {
                 resultsSet.CssFile = cssFile;
 
-                var renderer = CompetitionRendererFactory.Create(indexFileName, resultsSet, calendar, rules);
+                var renderer = CompetitionRendererFactory.Create(
+                    indexFileName, resultsSet, calendar, rules, eventUrls);
                 renderer.CssFile = cssFile;
 
                 Console.WriteLine($"Generating results for competition: {resultsSet.FileName}");

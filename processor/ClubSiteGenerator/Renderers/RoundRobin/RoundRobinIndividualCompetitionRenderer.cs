@@ -13,8 +13,9 @@ namespace ClubSiteGenerator.Renderers.RoundRobin
 
         public RoundRobinIndividualCompetitionRenderer(
             string indexFileName,
-            RoundRobinCompetitionResultsSet<RoundRobinRiderResult> resultsSet)
-                 : base(indexFileName, resultsSet)
+            RoundRobinCompetitionResultsSet<RoundRobinRiderResult> resultsSet,
+            Dictionary<int, string> eventUrls)
+                 : base(indexFileName, resultsSet, eventUrls)
         {
             IndividualCompetitionEventLimit = resultsSet.CompetitionRules?.RoundRobin.Count ?? 0;
         }
@@ -132,9 +133,15 @@ namespace ClubSiteGenerator.Renderers.RoundRobin
                     cssClass += " postponed-event";
                 }
 
+                var title = $"{VeryCleanTitle(ev.EventName)} ({ev.RoundRobinClub})";
+                var encodedTitle = WebUtility.HtmlEncode(title);
+
+                var titleHtml = EventUrls.TryGetValue(ev.RoundRobinEventNumber, out var url)
+                    ? $"<a href=\"{WebUtility.HtmlEncode(url)}\">{encodedTitle}</a>"
+                    : encodedTitle;
+
                 sb.AppendLine(
-                    $"<th class=\"{cssClass}\" data-col-index=\"{ev.RoundRobinEventNumber}\">" +
-                    $"{WebUtility.HtmlEncode($"{VeryCleanTitle(ev.EventName)} ({ev.RoundRobinClub})")}</th>");
+                    $"<th class=\"{cssClass}\" data-col-index=\"{ev.RoundRobinEventNumber}\">{titleHtml}</th>");
             }
 
             sb.AppendLine("</tr>");
