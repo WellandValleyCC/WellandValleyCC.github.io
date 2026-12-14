@@ -134,4 +134,4 @@ From this page choose the Excel workbook that you've just edited.  And enter a c
 
 The pipelines will automatically run and create the updated websites for both the WVCC site and for the Round Robin site.
 
-The end result here will be Pull Requests which need to be merged in order for the changes to go live.  See How-to-merge-results-PRs.md
+The end result here will be Pull Requests which need to be merged in order for the changes to go live. See [How to Merge Results Pull Requests](how-to-merge-results-PRs.md).
