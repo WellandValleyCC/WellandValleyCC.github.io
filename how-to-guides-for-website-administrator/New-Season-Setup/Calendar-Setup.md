@@ -155,7 +155,7 @@ Ev_example_two_leg
 
 For convenience, a VBA module is provided:
 
-EventSheetCreationModule.bas
+[EventSheetCreationModule.bas](EventSheetCreationModule.bas)
 
 The module simply automates the creation of event sheets from the template sheets and is not required for normal workbook operation.
 
@@ -168,7 +168,7 @@ Remove the imported module before saving the workbook.
 
 The workbook should ultimately be saved as a standard .xlsx workbook without any VBA modules.
 
-### Expected Behaviour
+### Expected Result
 
 The workbook should contain one event sheet for each event listed in the Calendar sheet.
 
